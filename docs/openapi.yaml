@@ -1,0 +1,200 @@
+
+openapi: 3.0.3
+
+info:
+  title: GalvaStock API
+  version: 1.0.0
+  description: >
+    API REST académica para la gestión de productos y movimientos
+    de inventario de terminados galvánicos.
+
+servers:
+  - url: http://localhost/GALVASTOCK_ACTIVIDAD_4_NUEVO/backend/api
+    description: Servidor local XAMPP
+
+paths:
+
+  /productos.php:
+
+    get:
+      summary: Consultar productos
+      description: Obtiene el listado de productos registrados.
+      responses:
+        '200':
+          description: Lista de productos consultada correctamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Producto'
+
+    post:
+      summary: Registrar producto
+      description: Registra un nuevo producto en el inventario.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoProducto'
+      responses:
+        '201':
+          description: Producto creado correctamente.
+        '422':
+          description: Datos del producto no válidos.
+
+    put:
+      summary: Actualizar producto
+      description: Actualiza los datos generales de un producto.
+      responses:
+        '200':
+          description: Producto actualizado correctamente.
+
+    delete:
+      summary: Eliminar producto
+      description: Elimina un producto que no tenga movimientos asociados.
+      parameters:
+        - in: query
+          name: id
+          required: true
+          description: Identificador del producto.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Producto eliminado correctamente.
+        '400':
+          description: No fue posible eliminar el producto.
+
+  /movimientos.php:
+
+    get:
+      summary: Consultar movimientos
+      description: Consulta el historial de entradas y salidas de inventario.
+      responses:
+        '200':
+          description: Historial consultado correctamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Movimiento'
+
+    post:
+      summary: Registrar movimiento
+      description: >
+        Registra una entrada o salida de inventario y actualiza
+        las existencias del producto. No permite salidas superiores
+        al stock disponible.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoMovimiento'
+      responses:
+        '200':
+          description: Movimiento registrado correctamente.
+        '409':
+          description: Stock insuficiente para realizar la salida.
+        '422':
+          description: Datos del movimiento no válidos.
+
+components:
+
+  schemas:
+
+    Producto:
+      type: object
+      properties:
+        id:
+          type: integer
+        codigo:
+          type: string
+        nombre:
+          type: string
+        tipo_terminado:
+          type: string
+        unidad:
+          type: string
+        stock:
+          type: integer
+        stock_minimo:
+          type: integer
+        ubicacion:
+          type: string
+
+    NuevoProducto:
+      type: object
+      required:
+        - codigo
+        - nombre
+        - tipo_terminado
+      properties:
+        codigo:
+          type: string
+        nombre:
+          type: string
+        tipo_terminado:
+          type: string
+        unidad:
+          type: string
+        stock:
+          type: integer
+          minimum: 0
+        stock_minimo:
+          type: integer
+          minimum: 0
+        ubicacion:
+          type: string
+
+    NuevoMovimiento:
+      type: object
+      required:
+        - producto_id
+        - tipo
+        - cantidad
+      properties:
+        producto_id:
+          type: integer
+          example: 2
+        tipo:
+          type: string
+          enum:
+            - ENTRADA
+            - SALIDA
+        cantidad:
+          type: integer
+          minimum: 1
+        observacion:
+          type: string
+
+    Movimiento:
+      type: object
+      properties:
+        id:
+          type: integer
+        producto_id:
+          type: integer
+        codigo:
+          type: string
+        nombre:
+          type: string
+        tipo:
+          type: string
+          enum:
+            - ENTRADA
+            - SALIDA
+        cantidad:
+          type: integer
+        stock_antes:
+          type: integer
+        stock_despues:
+          type: integer
+        observacion:
+          type: string
+        created_at:
+          type: string
+          format: date-time

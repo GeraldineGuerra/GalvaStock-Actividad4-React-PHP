@@ -1,0 +1,14 @@
+# Dependencias y compilaciones de React
+frontend/node_modules/
+frontend/dist/
+
+# Archivos locales y secretos
+.env
+.env.*
+!.env.example
+*.log
+
+# Configuración local del editor
+.vscode/
+.DS_Store
+Thumbs.db
